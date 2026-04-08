@@ -1,121 +1,48 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from "react";
+import Navbar from "./components/Navbar";
+import Sidebar from "./components/Sidebar";
+import HomePage from "./pages/HomePage";
+import ShopPage from "./pages/ShopPage";
+import WishlistPage from "./pages/WishlistPage";
+import AccountPage from "./pages/AccountPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [page, setPage] = useState("home");
+  const [dark, setDark] = useState(false);
+  const [wishlist, setWishlist] = useState([1, 3, 6, 7, 5]);
+  const [activeProduct, setActiveProduct] = useState(null);
+  const [cartCount] = useState(2);
+
+  const handleOpen = (product) => {
+    setActiveProduct(product);
+    setPage("detail");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div style={{ minHeight: "100vh", background: dark ? "#0d0d0d" : "#f5f5f3", color: dark ? "#f0f0f0" : "#1a1a1a", fontFamily: "'Sora', 'Helvetica Neue', Arial, sans-serif", transition: "background 0.25s" }}>
+      <Navbar page={page} setPage={setPage} dark={dark} setDark={setDark} wishlist={wishlist} cartCount={cartCount} />
 
-      <div className="ticks"></div>
+      <div style={{ maxWidth: 1220, margin: "0 auto", padding: "26px 24px 60px", display: "flex", gap: 20, alignItems: "flex-start" }}>
+        <Sidebar page={page} setPage={setPage} dark={dark} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {page === "home" && <HomePage dark={dark} wishlist={wishlist} setWishlist={setWishlist} onOpen={handleOpen} />}
+        {page === "shop" && <ShopPage dark={dark} wishlist={wishlist} setWishlist={setWishlist} onOpen={handleOpen} />}
+        {page === "wishlist" && <WishlistPage dark={dark} wishlist={wishlist} setWishlist={setWishlist} onOpen={handleOpen} />}
+        {page === "account" && <AccountPage dark={dark} wishlist={wishlist} setWishlist={setWishlist} onOpen={handleOpen} />}
+        {page === "detail" && activeProduct && <ProductDetailPage product={activeProduct} dark={dark} wishlist={wishlist} setWishlist={setWishlist} goBack={() => { setPage("shop"); setActiveProduct(null); }} />}
+        {page === "cart" && (
+          <div style={{ flex: 1, textAlign: "center", padding: "80px 0", color: dark ? "#555" : "#ccc" }}>
+            <p style={{ fontSize: 16, fontWeight: 600 }}>Cart — coming soon!</p>
+          </div>
+        )}
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <footer style={{ borderTop: `1px solid ${dark ? "#1e1e1e" : "#e8e8e6"}`, padding: "14px 28px", display: "flex", justifyContent: "space-between" }}>
+        <span style={{ fontSize: 12, color: dark ? "#444" : "#bbb" }}>© 2026 AuraMart</span>
+        <span style={{ fontSize: 12, color: "#F5B800", fontWeight: 600 }}>React + Vite</span>
+      </footer>
+    </div>
+  );
 }
-
-export default App
